@@ -64,6 +64,52 @@ class PhoneViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiEvent = MutableSharedFlow<String>()
     val uiEvent: SharedFlow<String> = _uiEvent.asSharedFlow()
 
+    // حالة تسجيل الدخول وتوثيق المستخدم
+    val isLoggedIn = MutableStateFlow(false)
+    val loginEmail = MutableStateFlow("")
+
+    fun login(email: String, password: String): Boolean {
+        val trimmedEmail = email.trim()
+        val trimmedPassword = password.trim()
+
+        if (trimmedEmail.isEmpty() || trimmedPassword.isEmpty()) {
+            viewModelScope.launch {
+                _uiEvent.emit("⚠️ المرجو ملء جميع حقول تسجيل الدخول!")
+            }
+            return false
+        }
+
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches()) {
+            viewModelScope.launch {
+                _uiEvent.emit("⚠️ صيغة البريد الإلكتروني غير صحيحة!")
+            }
+            return false
+        }
+
+        if (trimmedPassword.length < 4) {
+            viewModelScope.launch {
+                _uiEvent.emit("⚠️ كلمة المرور يجب أن تتكون من 4 أحرف على الأقل!")
+            }
+            return false
+        }
+
+        // تسجيل الدخول الناجح
+        isLoggedIn.value = true
+        loginEmail.value = trimmedEmail
+        viewModelScope.launch {
+            _uiEvent.emit("مرحباً بك مجدداً في FoniStore! 👋")
+        }
+        return true
+    }
+
+    fun logout() {
+        isLoggedIn.value = false
+        loginEmail.value = ""
+        viewModelScope.launch {
+            _uiEvent.emit("تم تسجيل الخروج بنجاح. رافقتك السلامة!")
+        }
+    }
+
     fun insertPhone(
         imei: String,
         brand: String,

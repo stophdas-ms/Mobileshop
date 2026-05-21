@@ -7,6 +7,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +29,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -81,85 +85,103 @@ fun PhoneStoreApp(viewModel: PhoneViewModel) {
     val cardBg = Color(0xFF1D1B20) // لون الكارتات الحاضنة
     val accentGold = Color(0xFFE2E2E6) // لون منير مريح للأعين للنصوص
 
+    val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PhoneAndroid,
-                            contentDescription = "FoniStore Icon",
-                            tint = royalEmerald,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "FoniStore - إدارة محل الهواتف",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = premiumSlateBg,
-                    titleContentColor = Color.White
-                )
-            )
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = premiumSlateBg,
-                tonalElevation = 8.dp,
-                modifier = Modifier.testTag("bottom_nav")
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.Inventory2, contentDescription = "المخزن") },
-                    label = { Text("المخزن والشراء", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color(0xFF381E72),
-                        selectedTextColor = royalEmerald,
-                        indicatorColor = royalEmerald,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "المبيعات") },
-                    label = { Text("سجل المبيعات", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color(0xFF381E72),
-                        selectedTextColor = royalEmerald,
-                        indicatorColor = royalEmerald,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.Assessment, contentDescription = "الإحصائيات") },
-                    label = { Text("لوحة التحكم المالية", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color(0xFF381E72),
-                        selectedTextColor = royalEmerald,
-                        indicatorColor = royalEmerald,
-                        unselectedIconColor = Color.Gray,
-                        unselectedTextColor = Color.Gray
+            if (isLoggedIn) {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PhoneAndroid,
+                                contentDescription = "FoniStore Icon",
+                                tint = royalEmerald,
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "FoniStore - إدارة محل الهواتف",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = Color.White
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = { viewModel.logout() },
+                            modifier = Modifier.testTag("logout_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ExitToApp,
+                                contentDescription = "تسجيل الخروج",
+                                tint = Color.Gray
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = premiumSlateBg,
+                        titleContentColor = Color.White
                     )
                 )
             }
         },
+        bottomBar = {
+            if (isLoggedIn) {
+                NavigationBar(
+                    containerColor = premiumSlateBg,
+                    tonalElevation = 8.dp,
+                    modifier = Modifier.testTag("bottom_nav")
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { Icon(Icons.Default.Inventory2, contentDescription = "المخزن") },
+                        label = { Text("المخزن والشراء", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFF381E72),
+                            selectedTextColor = royalEmerald,
+                            indicatorColor = royalEmerald,
+                            unselectedIconColor = Color.Gray,
+                            unselectedTextColor = Color.Gray
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "المبيعات") },
+                        label = { Text("سجل المبيعات", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFF381E72),
+                            selectedTextColor = royalEmerald,
+                            indicatorColor = royalEmerald,
+                            unselectedIconColor = Color.Gray,
+                            unselectedTextColor = Color.Gray
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2 },
+                        icon = { Icon(Icons.Default.Assessment, contentDescription = "الإحصائيات") },
+                        label = { Text("لوحة التحكم المالية", fontWeight = FontWeight.SemiBold, fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFF381E72),
+                            selectedTextColor = royalEmerald,
+                            indicatorColor = royalEmerald,
+                            unselectedIconColor = Color.Gray,
+                            unselectedTextColor = Color.Gray
+                        )
+                    )
+                }
+            }
+        },
         floatingActionButton = {
-            if (selectedTab == 0) {
+            if (isLoggedIn && selectedTab == 0) {
                 ExtendedFloatingActionButton(
                     onClick = { showAddPhoneDialog = true },
                     containerColor = royalEmerald,
@@ -175,11 +197,25 @@ fun PhoneStoreApp(viewModel: PhoneViewModel) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(premiumSlateBg)
         ) {
-            // التنقل الكوني التفاعلي بين الواجهات
-            Crossfade(targetState = selectedTab, label = "TabTransition") { tab ->
+            if (!isLoggedIn) {
+                LoginScreen(
+                    viewModel = viewModel,
+                    royalEmerald = royalEmerald,
+                    premiumSlateBg = premiumSlateBg,
+                    cardBg = cardBg,
+                    accentGold = accentGold,
+                    snackbarHostState = snackbarHostState
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    // التنقل الكوني التفاعلي بين الواجهات
+                    Crossfade(targetState = selectedTab, label = "TabTransition") { tab ->
                 when (tab) {
                     0 -> PurchasesAndInventoryScreen(
                         inventory = filteredInventory,
@@ -259,6 +295,8 @@ fun PhoneStoreApp(viewModel: PhoneViewModel) {
                     royalEmerald = royalEmerald,
                     screenBg = premiumSlateBg
                 )
+            }
+                }
             }
         }
     }
@@ -1854,4 +1892,259 @@ fun ImeiScannerSimulator(
             }
         }
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LoginScreen(
+    viewModel: PhoneViewModel,
+    royalEmerald: Color,
+    premiumSlateBg: Color,
+    cardBg: Color,
+    accentGold: Color,
+    snackbarHostState: SnackbarHostState
+) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(premiumSlateBg)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        // Subtle decorative ambient background glowing elements
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                color = royalEmerald.copy(alpha = 0.05f),
+                radius = size.minDimension * 0.4f,
+                center = Offset(size.width * 0.2f, size.height * 0.2f)
+            )
+            drawCircle(
+                color = royalEmerald.copy(alpha = 0.03f),
+                radius = size.minDimension * 0.5f,
+                center = Offset(size.width * 0.8f, size.height * 0.8f)
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 450.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Elegant Brand Logo Header
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(royalEmerald)
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PhoneAndroid,
+                    contentDescription = "FoniStore Logo",
+                    tint = Color(0xFF381E72),
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "FoniStore \u2022 فـونـي سـتـور",
+                style = MaterialTheme.typography.headlineMedium,
+                color = royalEmerald,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "نظام ذكي لإدارة مبيعات ومشتريات ومخزون الهواتف",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Main Login Card
+            Card(
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                shape = RoundedCornerShape(28.dp),
+                border = BorderStroke(1.dp, Color(0xFF49454F).copy(alpha = 0.6f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("login_card")
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = "تسجيل الدخول",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.End)
+                    )
+
+                    // Email Field
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text("البريد الإلكتروني", color = Color.Gray) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Email, contentDescription = "EmailIcon", tint = royalEmerald)
+                        },
+                        trailingIcon = {
+                            if (email.isNotEmpty()) {
+                                IconButton(onClick = { email = "" }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color.Gray)
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = royalEmerald,
+                            unfocusedBorderColor = Color(0xFF49454F),
+                            focusedLabelColor = royalEmerald,
+                            cursorColor = royalEmerald
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("login_email_input")
+                    )
+
+                    // Password Field
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("كلمة المرور", color = Color.Gray) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Lock, contentDescription = "LockIcon", tint = royalEmerald)
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = if (passwordVisible) "إخفاء" else "إظهار",
+                                    tint = Color.Gray
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = royalEmerald,
+                            unfocusedBorderColor = Color(0xFF49454F),
+                            focusedLabelColor = royalEmerald,
+                            cursorColor = royalEmerald
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("login_password_input")
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Sign In Button
+                    Button(
+                        onClick = {
+                            viewModel.login(email, password)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = royalEmerald,
+                            contentColor = Color(0xFF381E72)
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .testTag("login_submit_btn")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                "دخول آمن للنظام",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.Default.LockOpen,
+                                contentDescription = "دخول",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Demo Login Credentials Card
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1D1B20).copy(alpha = 0.5f)),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, royalEmerald.copy(alpha = 0.2f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "💡 معلومات الدخول التجريبية (تجربة سريعة)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = royalEmerald,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Right
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "البريد الإلكتروني: admin@fonistore.ma",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.LightGray,
+                        textAlign = TextAlign.Right
+                    )
+                    Text(
+                        text = "كلمة المرور: admin",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.LightGray,
+                        textAlign = TextAlign.Right
+                    )
+                    Text(
+                        text = "* يمكنك أيضاً استخدام أي بريد وكلمة مرور تتخطى 4 أحرف للولوج.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                        textAlign = TextAlign.Right
+                    )
+                }
+            }
+        }
+    }
 }

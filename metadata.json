@@ -1,0 +1,6 @@
+{
+  "name": "FoniStore",
+  "description": "تطبيق متكامل لإدارة محل بيع وشراء الهواتف الذكية (الجديدة والمستعملة) يدعم الدرهم المغربي واللغة العربية بالكامل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
